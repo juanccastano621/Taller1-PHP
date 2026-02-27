@@ -1,0 +1,15 @@
+{
+    "name": "juanc/taller1php",
+    "autoload": {
+        "psr-4": {
+            "Juanc\\Taller1php\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Juan Castano",
+            "email": "juanc.castano621@gmail.com"
+        }
+    ],
+    "require": {}
+}

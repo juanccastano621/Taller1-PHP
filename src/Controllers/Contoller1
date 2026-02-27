@@ -1,0 +1,61 @@
+<?php
+namespace App\Controllers;
+
+use App\Models\Estudiante;
+use App\Models\Envio;
+use App\Models\Calculadora;
+use Dompdf\Dompdf;
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Mailer;
+use Symfony\Component\Mime\Email;
+
+class Controller1 {
+    
+    public function obtenerDatosArreglos() {
+        $models¿_estudiante = new Estudiante();
+        $models¿_envio = new Envio();
+
+        return [
+            'promedios' => $model_estudiante->calcularPromedioPorCarrera(),
+            'carrera_baja' => $model_estudiante->obtenerCarreraMasBaja(),
+            'estudiantes_destacados' => $model_estudiante->obtenerEstudiantesSobrePromedio(),
+            'costo_envios' => $model_envio->calcularCostoEntregados(),
+            'ciudad_peso' => $model_envio->ciudadMayorPeso(),
+            'mejor_transportista' => $model_envio->transportistaMasExitoso()
+        ];
+    }
+
+    public function procesarFormulario($datos_post) {
+        $calculadora = new Calculadora();
+        $resultados = [];
+
+        if (isset($datos_post['calcular_salario'])) {
+            $salario = floatval($datos_post['salario_bruto']);
+            $resultados['salario_neto'] = $calculadora->calcularSalarioNeto($salario);
+        }
+
+        if (isset($datos_post['calcular_interes'])) {
+            $capital = floatval($datos_post['capital']);
+            $tasa = floatval($datos_post['tasa']);
+            $plazo = intval($datos_post['plazo']);
+            $resultados['interes_compuesto'] = $calculadora->calcularInteresCompuesto($capital, $tasa, $plazo);
+        }
+
+        if (isset($datos_post['generar_pdf'])) {
+            $este_controller = $this;
+            $este_controller->crearPdfPrueba();
+            $resultados['mensaje_pdf'] = "PDF generado y descargado con exito.";
+        }
+
+        return $resultados;
+    }
+
+    public function crearPdfPrueba() {
+        $dompdf = new Dompdf();
+        $html = '<h1>Reporte del Taller PHP</h1><p>Este PDF fue generado usando la libreria dompdf.</p>';
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+        $dompdf->stream("reporte_taller.pdf", array("Attachment" => true));
+    }
+}
